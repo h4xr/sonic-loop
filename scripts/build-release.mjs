@@ -81,6 +81,13 @@ try {
     path.join(repoRoot, "docs", "demo", "storyboard.json"),
     path.join(stageDir, "docs", "demo", "storyboard.json")
   );
+  if (fs.existsSync(path.join(repoRoot, "docs", "assets"))) {
+    fs.cpSync(
+      path.join(repoRoot, "docs", "assets"),
+      path.join(stageDir, "docs", "assets"),
+      { recursive: true }
+    );
+  }
 
   for (const f of ["package.json", "package-lock.json", "README.md", "LICENSE"]) {
     fs.copyFileSync(path.join(repoRoot, f), path.join(stageDir, f));

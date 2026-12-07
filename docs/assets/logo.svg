@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Deep Studio Obsidian-Indigo Squircle Background -->
+    <linearGradient id="bg-grad" x1="64" y1="32" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131C36" />
+      <stop offset="48%" stop-color="#0B1022" />
+      <stop offset="100%" stop-color="#060913" />
+    </linearGradient>
+
+    <!-- Ambient Optical Backlight -->
+    <radialGradient id="ambient-glow" cx="256" cy="244" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.34" />
+      <stop offset="52%" stop-color="#38BDF8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#060913" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Top Specular Rim Sheen -->
+    <linearGradient id="rim-grad" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.62" />
+      <stop offset="48%" stop-color="#818CF8" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#334155" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Upper Sonic Loop Ribbon Gradient (Electric Cyan -> Indigo) -->
+    <linearGradient id="loop-upper" x1="92" y1="296" x2="416" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+
+    <!-- Lower Sonic Loop Ribbon Gradient (Indigo -> Violet -> Rose) -->
+    <linearGradient id="loop-lower" x1="420" y1="216" x2="96" y2="336" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="52%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#F43F5E" />
+    </linearGradient>
+
+    <!-- Sonic Waveform Accent Gradient -->
+    <linearGradient id="sonic-bars" x1="96" y1="196" x2="416" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.92" />
+    </linearGradient>
+
+    <!-- Central Camera Aperture Glass -->
+    <linearGradient id="lens-glass" x1="204" y1="196" x2="312" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#090D1A" />
+    </linearGradient>
+
+    <!-- Central Lens Rim -->
+    <linearGradient id="lens-rim" x1="196" y1="192" x2="316" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+
+    <!-- Play Prism Fill -->
+    <linearGradient id="play-grad" x1="238" y1="228" x2="286" y2="284" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow for Center Lens -->
+    <filter id="lens-shadow" x="148" y="152" width="216" height="220" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020617" flood-opacity="0.72" />
+    </filter>
+
+    <!-- Luminous Glow for Loop Ribbon -->
+    <filter id="ribbon-glow" x="48" y="108" width="416" height="296" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#6366F1" flood-opacity="0.38" />
+    </filter>
+
+    <!-- Clip to Squircle -->
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="464" height="464" rx="108" />
+    </clipPath>
+  </defs>
+
+  <!-- Main Studio Squircle -->
+  <g clip-path="url(#squircle-clip)">
+    <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg-grad)" />
+    <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#ambient-glow)" />
+
+    <!-- Subtle Studio Optical Grid -->
+    <g stroke="#94A3B8" stroke-opacity="0.055" stroke-width="1">
+      <line x1="140" y1="24" x2="140" y2="488" />
+      <line x1="256" y1="24" x2="256" y2="488" />
+      <line x1="372" y1="24" x2="372" y2="488" />
+      <line x1="24" y1="140" x2="488" y2="140" />
+      <line x1="24" y1="256" x2="488" y2="256" />
+      <line x1="24" y1="372" x2="488" y2="372" />
+    </g>
+
+    <!-- Subtle Top-Half Glass Highlight -->
+    <ellipse cx="256" cy="44" rx="220" ry="96" fill="#FFFFFF" fill-opacity="0.035" />
+  </g>
+
+  <!-- Crisp Specular Squircle Border -->
+  <rect x="25" y="25" width="462" height="462" rx="107" stroke="url(#rim-grad)" stroke-width="2" />
+
+  <!-- Director Viewfinder Corner Brackets -->
+  <g stroke="#64748B" stroke-opacity="0.48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top Left -->
+    <path d="M 80 116 L 80 92 Q 80 80 92 80 L 116 80" />
+    <!-- Bottom Left -->
+    <path d="M 80 396 L 80 420 Q 80 432 92 432 L 116 432" />
+    <!-- Bottom Right -->
+    <path d="M 396 432 L 420 432 Q 432 432 432 420 L 432 396" />
+  </g>
+
+  <!-- Studio REC Tally Indicator (Top Right Viewfinder Corner) -->
+  <g>
+    <circle cx="416" cy="96" r="18" fill="#F43F5E" fill-opacity="0.20" />
+    <circle cx="416" cy="96" r="8.5" fill="#FB7185" />
+    <circle cx="413.5" cy="93.5" r="2.5" fill="#FFE4E6" />
+  </g>
+
+  <!-- Continuous Tilted Orbital Sonic Loop (Exact 180-deg Rotational Symmetry) -->
+  <g filter="url(#ribbon-glow)" transform="rotate(-18 256 256)">
+    <!-- Upper Sweeping Loop Arc (Left -> Top -> Right) -->
+    <path
+      d="M 96.4 206.6 A 84 84 0 0 1 166 172 L 346 172 A 84 84 0 0 1 428.7 241.4"
+      stroke="url(#loop-upper)"
+      stroke-width="20"
+      stroke-linecap="round"
+    />
+    <!-- Upper Sculpted Chevron Arrowhead -->
+    <path
+      d="M 407 224 L 429.5 245.5 L 446.5 220"
+      stroke="#818CF8"
+      stroke-width="15"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Lower Sweeping Loop Arc (Right -> Bottom -> Left) -->
+    <path
+      d="M 415.6 305.4 A 84 84 0 0 1 346 340 L 166 340 A 84 84 0 0 1 83.3 270.6"
+      stroke="url(#loop-lower)"
+      stroke-width="20"
+      stroke-linecap="round"
+    />
+    <!-- Lower Sculpted Chevron Arrowhead -->
+    <path
+      d="M 105 288 L 82.5 266.5 L 65.5 292"
+      stroke="#F43F5E"
+      stroke-width="15"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Harmonic Sonic Equalizer Bars Inside Left & Right Loop Lobes -->
+    <g stroke="url(#sonic-bars)" stroke-width="7.5" stroke-linecap="round">
+      <!-- Left Lobe Sonic Pulse -->
+      <line x1="138" y1="242" x2="138" y2="270" />
+      <line x1="158" y1="229" x2="158" y2="283" />
+      <line x1="178" y1="240" x2="178" y2="272" />
+      <!-- Right Lobe Sonic Pulse -->
+      <line x1="334" y1="240" x2="334" y2="272" />
+      <line x1="354" y1="229" x2="354" y2="283" />
+      <line x1="374" y1="242" x2="374" y2="270" />
+    </g>
+  </g>
+
+  <!-- Central Optical Director Lens + Play Prism -->
+  <g filter="url(#lens-shadow)">
+    <!-- Outer Lens Ring -->
+    <circle cx="256" cy="256" r="64" fill="url(#lens-glass)" />
+    <circle cx="256" cy="256" r="62.5" stroke="url(#lens-rim)" stroke-width="3.5" />
+    <!-- Inner Optical Iris Ring -->
+    <circle cx="256" cy="256" r="50" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="1.5" />
+    <!-- Subtle Top-Left Lens Specular Glint -->
+    <path d="M 214 226 A 50 50 0 0 1 268 208" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Crisp Play / Action Prism (Optically Centered) -->
+    <path
+      d="M 243 231.5 C 243 227.8 247.1 225.6 250.3 227.6 L 281.8 247.1 C 284.8 249.0 284.8 253.4 281.8 255.3 L 250.3 274.8 C 247.1 276.8 243 274.6 243 270.9 Z"
+      fill="url(#play-grad)"
+      transform="translate(0, 4.8)"
+    />
+  </g>
+</svg>

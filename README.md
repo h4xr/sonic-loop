@@ -1,11 +1,19 @@
-# Sonic Loop
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Sonic Loop Logo" width="128" height="128" />
+</p>
 
-**An autonomous product video director and recorder.**
+<h1 align="center">Sonic Loop</h1>
 
-[![Release](https://img.shields.io/github/v/release/h4xr/sonic-loop)](https://github.com/h4xr/sonic-loop/releases/latest)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933.svg)](package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178C6.svg)](tsconfig.json)
+<p align="center">
+  <strong>An autonomous product video director and recorder.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/h4xr/sonic-loop/releases/latest"><img src="https://img.shields.io/github/v/release/h4xr/sonic-loop" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933.svg" alt="Node.js >= 20" /></a>
+  <a href="tsconfig.json"><img src="https://img.shields.io/badge/TypeScript-ESM-3178C6.svg" alt="TypeScript ESM" /></a>
+</p>
 
 Point **Sonic Loop** at any running localhost or web application (plus an optional source repo), and an AI Director (`copilot`, `agy`, or `claude` CLI) autonomously explores the live UI, understands what makes your product compelling, writes a cohesive narrative script + optical camera zoom plan, and renders a **1920×1080 30fps Retina studio product demo** ready for your landing page, launch post, or docs.
 
