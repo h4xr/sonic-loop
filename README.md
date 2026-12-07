@@ -2,6 +2,7 @@
 
 **An autonomous product video director and recorder.**
 
+[![Release](https://img.shields.io/github/v/release/h4xr/sonic-loop)](https://github.com/h4xr/sonic-loop/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933.svg)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178C6.svg)](tsconfig.json)
@@ -82,21 +83,49 @@ Naive browser-automation recorders click random buttons at 1.0× full-screen zoo
 
 ## Quick Start
 
+### Option 1: One-Line Global Install (Recommended)
+
+Install `sonic-loop` and `sonic-loop-mcp` globally directly from the [latest GitHub Release](https://github.com/h4xr/sonic-loop/releases/latest):
+
+```bash
+npm install -g https://github.com/h4xr/sonic-loop/releases/download/v0.1.0/sonic-loop-0.1.0.tgz
+```
+
+Then point `sonic-loop` at any running product on `localhost` or the web:
+
+```bash
+sonic-loop record \
+  --url http://localhost:3000 \
+  --name "My Product" \
+  --source /path/to/my-product-repo \
+  --out ./demo-output
+```
+
+*(Or run immediately with zero global install via `npx`:)*
+```bash
+npx --yes https://github.com/h4xr/sonic-loop/releases/download/v0.1.0/sonic-loop-0.1.0.tgz record --url http://localhost:3000
+```
+
+### Option 2: Download & Run Standalone Bundle (Zero `npm install`)
+
+Download [`sonic-loop-v0.1.0-standalone.tar.gz`](https://github.com/h4xr/sonic-loop/releases/download/v0.1.0/sonic-loop-v0.1.0-standalone.tar.gz) (or `.zip`) with all JS runtime dependencies pre-bundled:
+
+```bash
+curl -fsSL https://github.com/h4xr/sonic-loop/releases/download/v0.1.0/sonic-loop-v0.1.0-standalone.tar.gz | tar -xz
+cd sonic-loop-v0.1.0
+./sonic-loop record --url http://localhost:3000 --name "My Product" --out ./demo-output
+# Optional: link `sonic-loop` & `sonic-loop-mcp` onto your PATH
+./install.sh
+```
+
+### Option 3: Build from Source
+
 ```bash
 git clone https://github.com/h4xr/sonic-loop.git
 cd sonic-loop
 npm install
 npm run build
-```
-
-Record a video of any running product on `localhost` or the web:
-
-```bash
-./bin/sonic-loop.js record \
-  --url http://localhost:3000 \
-  --name "My Product" \
-  --source /path/to/my-product-repo \
-  --out ./demo-output
+./bin/sonic-loop.js record --url http://localhost:3000 --name "My Product" --out ./demo-output
 ```
 
 ---

@@ -33,6 +33,7 @@
     "cli": "node dist/cli.js",
     "mcp": "node dist/mcp.js",
     "demo:app": "node examples/pulsetrace/server.mjs",
+    "release:build": "node scripts/build-release.mjs",
     "test": "npm run build && node --import tsx --test tests/*.test.ts"
   },
   "keywords": [
