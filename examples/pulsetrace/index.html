@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseTrace — Autonomous Trace & Root-Cause Reliability</title>
+  <meta name="description" content="Correlate OpenTelemetry spans, service call graphs, and deploy diffs into verified root-cause findings." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand: #4f46e5;
+      --brand-dark: #4338ca;
+      --brand-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 6px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+    }
+    .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .cta-btn:hover { background: var(--brand-dark); }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0 8px 6px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-btn:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .nav-pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .nav-btn.active .nav-pill { background: #e0e7ff; color: var(--brand); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .env-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      margin-right: 6px;
+    }
+
+    main {
+      padding: 26px 32px 48px;
+      max-width: 1220px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 23px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-delta {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .delta-good { background: var(--emerald-soft); color: var(--emerald); }
+    .delta-warn { background: var(--rose-soft); color: var(--rose); }
+    .delta-brand { background: var(--brand-soft); color: var(--brand); }
+    .kpi-foot { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f5f7ff; }
+    td { padding: 13px 12px; vertical-align: middle; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); border-color: #c7d2fe; }
+    .badge-slate { background: var(--surface-subtle); color: var(--text-secondary); border-color: var(--border); }
+
+    .mono {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    /* Pipeline Progression Bar */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .stage-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: #fcfdff;
+      position: relative;
+    }
+    .stage-box.highlight {
+      border-color: #818cf8;
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+    }
+    .stage-num {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .stage-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .stage-metric { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Tabs & Filter Bar */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pill-group { display: flex; gap: 8px; align-items: center; }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: #a5b4fc;
+    }
+    .search-input {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      width: 260px;
+    }
+
+    /* Funnel Bars */
+    .funnel-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .funnel-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: 310px 1fr 110px;
+      align-items: center;
+      gap: 16px;
+    }
+    .funnel-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .funnel-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5 0%, #6366f1 100%);
+    }
+    .funnel-fill.emerald { background: linear-gradient(90deg, #059669 0%, #10b981 100%); }
+
+    /* Modal & Slide-Over Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: none;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop.modal-mode { align-items: center; justify-content: center; }
+    .backdrop.drawer-mode { justify-content: flex-end; }
+
+    .modal-panel {
+      width: 640px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      padding: 24px;
+    }
+    .drawer-panel {
+      width: 720px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -16px 0 40px rgba(15, 23, 42, 0.16);
+      padding: 24px 26px 44px;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: #e2e8f0; color: var(--text); }
+
+    .field-group { margin-top: 14px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .hop-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-top: 10px;
+      background: #fcfdff;
+    }
+    .hop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .code-diff {
+      margin-top: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .diff-del { color: #fca5a5; }
+    .diff-add { color: #6ee7b7; }
+
+    .back-link {
+      border: none;
+      background: transparent;
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside>
+      <div class="brand-row">
+        <div class="brand-icon">PT</div>
+        <div>
+          <div class="brand-title">PulseTrace</div>
+          <div class="brand-sub">Causal Trace Reliability</div>
+        </div>
+      </div>
+
+      <button id="btn-new-investigation" class="cta-btn" type="button">
+        + Investigate Regression
+      </button>
+
+      <div>
+        <div class="nav-group-label">Workspace</div>
+        <div class="nav-list">
+          <button class="nav-btn active" data-nav="overview" type="button">
+            <span>Reliability Command</span>
+            <span class="nav-pill">Live</span>
+          </button>
+          <button class="nav-btn" data-nav="run-detail" type="button">
+            <span>Causal Investigations</span>
+            <span class="nav-pill">3</span>
+          </button>
+          <button class="nav-btn" data-nav="topology" type="button">
+            <span>Service Call Topology</span>
+            <span class="nav-pill">38</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div><span class="env-dot"></span><strong>prod-us-east · OTel Live</strong></div>
+        <div style="color: var(--text-muted); margin-top: 4px;">1.42M spans/min · Deploy Guard Active</div>
+      </div>
+    </aside>
+
+    <main id="main-content"></main>
+  </div>
+
+  <!-- Launch Investigation Modal -->
+  <div id="setup-modal-backdrop" class="backdrop modal-mode" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="card-header" style="margin-bottom: 8px;">
+        <div>
+          <div class="eyebrow">Isolated Causal Replay</div>
+          <h2 id="modal-title" style="font-size: 18px; font-weight: 750;">Launch Root-Cause Investigation</h2>
+          <p class="card-sub">Correlate live OpenTelemetry spans against recent git deploy diffs and lock graphs.</p>
+        </div>
+        <button id="btn-close-modal" class="close-btn" aria-label="Close modal" type="button">Cancel</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="repo-input">Service Repository / OTel Service Namespace</label>
+        <input id="repo-input" class="field-input mono" type="text" value="https://github.com/acme-cloud/checkout-engine" placeholder="https://github.com/org/service" />
+      </div>
+
+      <div class="field-grid">
+        <div class="field-group">
+          <label class="field-label" for="deploy-sha">Suspect Deploy Window / Tag</label>
+          <input id="deploy-sha" class="field-input mono" type="text" value="v4.18.2 (a81f29c · last 30m)" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="engine-mode">Verification Depth</label>
+          <select id="engine-mode" class="field-select">
+            <option selected>Full Causal Graph + Shadow Replay (S1 → S5)</option>
+            <option>Fast Span + Commit Correlation Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; padding: 11px 13px; border-radius: 9px; background: var(--surface-subtle); font-size: 12px; color: var(--text-secondary);">
+        <strong>Read-Only Production Safety:</strong> Replays captured span timing in an isolated shadow sandbox without mutating live traffic.
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+        <button id="btn-cancel-modal-bottom" class="close-btn" type="button">Close</button>
+        <button id="btn-start-investigation" class="cta-btn" style="width: auto; padding: 9px 18px;" type="button">
+          Open Completed checkout-engine Run →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Root-Cause Inspector Drawer -->
+  <div id="inspector-backdrop" class="backdrop drawer-mode" aria-hidden="true">
+    <div id="inspector-drawer" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title"></div>
+  </div>
+
+  <script>
+    const FINDINGS = [
+      {
+        id: "rc-1",
+        confidence: "96%",
+        severity: "CRITICAL",
+        status: "verified",
+        statusLabel: "Verified Root Cause",
+        title: "Connection pool starvation: CheckoutWorker.charge blocks on LedgerClient.acquireLock",
+        subsystem: "HikariCP [ledger-db] · p99 +414ms",
+        commit: "a81f29c · 3 hops",
+        summary:
+          "Commit a81f29c moved synchronous fraud-webhook retries inside an open SELECT ... FOR UPDATE transaction in LedgerClient.ts:184. When webhook latency exceeds 180ms, all 16 JDBC connections pin within 9 seconds, queuing 118 checkout worker threads.",
+        entrypoint: "api-gateway → grpc://CheckoutWorker.charge(CartContext)",
+        sink: "src/ledger/LedgerClient.ts:184 · acquireLock(tx, orderId)",
+        hops: [
+          {
+            hop: "Hop #1 · gRPC Ingress Spike",
+            edge: "api-gateway → CheckoutWorker.charge()",
+            detail: "Ingress p99 jumped from 48ms to 462ms at 14:02:11 UTC (4.2% deadline_exceeded) immediately following deploy v4.18.2."
+          },
+          {
+            hop: "Hop #2 · Pool Exhaustion",
+            edge: "CheckoutWorker → HikariPool[ledger-primary]",
+            detail: "Pool active connections pinned at 16/16; connection acquisition wait time accounts for 89.4% of total trace duration."
+          },
+          {
+            hop: "Hop #3 · Commit Diff Citation (a81f29c)",
+            edge: "LedgerClient.acquireLock() → FraudWebhookClient.verifyWithRetry()",
+            detail: "Row lock held across external HTTP backoff (up to 3 retries × 250ms) inside the database transaction scope."
+          }
+        ],
+        preconditions:
+          "Triggers when concurrent checkout RPS ≥ 140 AND external fraud-webhook p95 exceeds 180ms. Confirmed reproducible in shadow replay; impacts us-east-1 and eu-west-1.",
+        disproved: [
+          "PostgreSQL primary CPU or IOPS saturation — ruled out (CPU steady at 22%, disk await 0.6ms).",
+          "KMS envelope decryption latency — ruled out (+0.4ms delta across 18,400 sampled spans)."
+        ],
+        diffOld: "- await tx.query('SELECT * FROM ledger_locks WHERE order_id = $1 FOR UPDATE', [id]);\n- await fraudWebhook.verifyWithRetry(payload, { retries: 3 });",
+        diffNew: "+ const verdict = await fraudWebhook.verifyWithRetry(payload, { timeoutMs: 150 });\n+ await tx.query('SET LOCAL lock_timeout = \\'150ms\\'; SELECT ... FOR UPDATE');"
+      },
+      {
+        id: "rc-2",
+        confidence: "91%",
+        severity: "HIGH",
+        status: "verified",
+        statusLabel: "Verified Root Cause",
+        title: "Unbounded retry amplification: WebhookDispatcher.flush fan-out under HTTP 429",
+        subsystem: "Kafka Consumer · 3.8x queue lag",
+        commit: "7c04e11 · 2 hops",
+        summary:
+          "Missing jittered backoff in WebhookDispatcher causes synchronized worker retries on partner 429 responses, multiplying outbound socket concurrency 3.8x.",
+        entrypoint: "events-consumer → WebhookDispatcher.flushBatch()",
+        sink: "src/webhooks/WebhookDispatcher.ts:92 · dispatchImmediate()",
+        hops: [
+          {
+            hop: "Hop #1 · Consumer Lag Surge",
+            edge: "kafka://orders.completed → WebhookDispatcher.flushBatch()",
+            detail: "Partition lag climbed from 120 msgs to 14,800 msgs within 4 minutes of partner rate-limit window."
+          },
+          {
+            hop: "Hop #2 · Retry Fan-Out",
+            edge: "WebhookDispatcher.ts:92 → RetryPolicy.immediate()",
+            detail: "Zero-delay retry re-enqueues failed batch ahead of fresh completions."
+          }
+        ],
+        preconditions: "Requires downstream partner endpoint returning HTTP 429 for >15s.",
+        disproved: ["TLS handshake regression on egress NAT gateway — ruled out (0.9ms steady)."],
+        diffOld: "- retryPolicy: { mode: 'immediate', maxAttempts: 5 }",
+        diffNew: "+ retryPolicy: { mode: 'exponential_jitter', baseMs: 250, maxAttempts: 3 }"
+      },
+      {
+        id: "rc-3",
+        confidence: "78%",
+        severity: "MEDIUM",
+        status: "verified",
+        statusLabel: "Verified · Conditional",
+        title: "Regional cache stampede: PricingResolver.getTier misses warm Redis shard",
+        subsystem: "Redis Cluster · eu-west-1 only",
+        commit: "Config flag · 2 hops",
+        summary:
+          "Conditional latency spike (+68ms p95) in eu-west-1 when promo catalog TTL expires simultaneously without request coalescing.",
+        entrypoint: "catalog-api → PricingResolver.getTier()",
+        sink: "src/pricing/PricingResolver.ts:141 · fetchUncachedTier()",
+        hops: [
+          {
+            hop: "Hop #1 · Simultaneous Key Expiry",
+            edge: "PricingResolver.getTier() → redis://eu-pricing-02",
+            detail: "420 concurrent requests miss key promo:tier:enterprise at top-of-hour TTL boundary."
+          },
+          {
+            hop: "Hop #2 · Conditional Scope",
+            edge: "FeatureFlag SPLIT_REGIONAL_TTL = false",
+            detail: "Only manifests when regional TTL jitter flag is disabled; us-east-1 is unaffected."
+          }
+        ],
+        preconditions: "Conditional on SPLIT_REGIONAL_TTL=false in eu-west-1.",
+        disproved: ["Redis network packet loss — ruled out (0.00% retransmits)."],
+        diffOld: "- const ttlSec = 3600;",
+        diffNew: "+ const ttlSec = 3600 + Math.floor(Math.random() * 180); // singleflight + jitter"
+      },
+      {
+        id: "rc-4",
+        confidence: "18%",
+        severity: "LOW",
+        status: "suppressed",
+        statusLabel: "Refuted Symptom",
+        title: "Downstream timeout alert: EdgeGateway /v2/checkout 504 spike",
+        subsystem: "Envoy Ingress · Downstream symptom",
+        commit: "Auto-refuted",
+        summary: "Automatically suppressed as a downstream victim of CheckoutWorker JDBC pool starvation (rc-1).",
+        entrypoint: "envoy-edge → CheckoutWorker",
+        sink: "Refuted by S4 Causal Ancestor Check",
+        hops: [],
+        preconditions: "N/A — downstream symptom of rc-1.",
+        disproved: ["EdgeGateway config unchanged across last 12 deploys."],
+        diffOld: "// No change required in EdgeGateway",
+        diffNew: "// Resolved upstream by LedgerClient lock fix"
+      }
+    ];
+
+    let state = {
+      view: new URLSearchParams(window.location.search).get("run") ? "run-detail" : "overview",
+      runTab: "findings",
+      filter: "all",
+      search: "",
+    };
+
+    function syncNavButtons() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === state.view);
+      });
+    }
+
+    function renderOverview() {
+      return `
+        <div class="topbar">
+          <div>
+            <div class="eyebrow">SRE Causal Command · Acme Cloud</div>
+            <h1>Reliability Posture & Causal Trace Command</h1>
+            <p class="subtitle">Correlating 1.42M OpenTelemetry spans/min with deployment diffs to isolate true root causes.</p>
+          </div>
+          <span class="badge badge-emerald">Shadow Replay Guard · Active</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Checkout Global SLO</div>
+            <div class="kpi-value">99.94% <span class="kpi-delta delta-warn">-0.05% burn</span></div>
+            <div class="kpi-foot">Deploy v4.18.2 regression isolated</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Investigations</div>
+            <div class="kpi-value">1 <span class="kpi-delta delta-brand">Completed</span></div>
+            <div class="kpi-foot">checkout-engine · 38s time-to-evidence</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">OTel Spans Correlated</div>
+            <div class="kpi-value">1.42M <span class="kpi-delta delta-good">38 services</span></div>
+            <div class="kpi-foot">Zero-instrumentation graph indexing</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Verified Root Causes</div>
+            <div class="kpi-value">3 <span class="kpi-delta delta-good">39 noisy alerts refuted</span></div>
+            <div class="kpi-foot">92.9% false-alarm suppression</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Causal Investigations</div>
+              <div class="card-sub">Click a completed investigation to inspect its 6-stage correlation pipeline, lock traces, and canary rollback proof.</div>
+            </div>
+            <span class="badge badge-brand">3 Verified Findings Ready</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Service & Deploy</th>
+                <th>Status</th>
+                <th>Latency Shift</th>
+                <th>Noise Refuted</th>
+                <th>Verified Root Causes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="row-run-checkout" data-open-run="inv_checkout_4182">
+                <td>
+                  <div style="font-weight: 700; color: var(--text);">checkout-engine (v4.18.2 · a81f29c)</div>
+                  <div class="card-sub">prod-us-east & eu-west · 38 microservices indexed</div>
+                </td>
+                <td><span class="badge badge-emerald">● Completed (38s)</span></td>
+                <td class="mono" style="color: var(--rose); font-weight: 600;">p99 48ms → 462ms</td>
+                <td><span class="badge badge-slate">39 downstream alerts suppressed</span></td>
+                <td><span class="badge badge-rose">3 Verified (1 Critical)</span></td>
+              </tr>
+              <tr data-open-run="inv_checkout_4182">
+                <td>
+                  <div style="font-weight: 700; color: var(--text);">auth-token-broker (v2.9.0 · 4f91b02)</div>
+                  <div class="card-sub">prod-global · Routine release audit</div>
+                </td>
+                <td><span class="badge badge-emerald">● Clean Release</span></td>
+                <td class="mono" style="color: var(--emerald); font-weight: 600;">p99 19ms → 18ms</td>
+                <td><span class="badge badge-slate">12 transient spikes refuted</span></td>
+                <td><span class="badge badge-emerald">0 Regressions</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function renderRunDetail() {
+      const visibleFindings = FINDINGS.filter((f) => {
+        if (state.filter === "verified" && f.status !== "verified") return false;
+        if (state.filter === "suppressed" && f.status !== "suppressed") return false;
+        if (state.search && !(f.title + " " + f.subsystem + " " + f.commit).toLowerCase().includes(state.search.toLowerCase())) {
+          return false;
+        }
+        return true;
+      });
+
+      return `
+        <button class="back-link" id="btn-back-overview" type="button">← All Causal Investigations</button>
+        <div class="topbar" style="margin-bottom: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h1>checkout-engine (v4.18.2)</h1>
+              <span class="badge badge-emerald">Completed · inv_checkout_4182</span>
+              <span class="badge badge-slate mono">commit a81f29c</span>
+            </div>
+            <p class="subtitle">Causal trace graph + counterfactual shadow replay across 1,420,000 OpenTelemetry spans.</p>
+          </div>
+          <span class="badge badge-rose">p99 Spike: 48ms → 462ms</span>
+        </div>
+
+        <section class="card" id="pipeline-section">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div class="card-title">Correlation Pipeline Progression</div>
+            <span class="badge badge-brand">6-Stage Causal Verification</span>
+          </div>
+          <div class="pipeline-grid">
+            <div class="stage-box">
+              <div class="stage-num"><span>01</span><span>✓</span></div>
+              <div class="stage-name">OTel Span Ingest</div>
+              <div class="stage-metric">1.42M spans · 38 svcs</div>
+            </div>
+            <div class="stage-box">
+              <div class="stage-num"><span>02</span><span>✓</span></div>
+              <div class="stage-name">Call Graph Build</div>
+              <div class="stage-metric">312 deploy paths</div>
+            </div>
+            <div class="stage-box">
+              <div class="stage-num"><span>03</span><span>✓</span></div>
+              <div class="stage-name">Commit Diff Match</div>
+              <div class="stage-metric">14 changed methods</div>
+            </div>
+            <div class="stage-box highlight">
+              <div class="stage-num"><span>04</span><span>✓</span></div>
+              <div class="stage-name">Lock & Tail Replay</div>
+              <div class="stage-metric">42 hypotheses tested</div>
+            </div>
+            <div class="stage-box highlight">
+              <div class="stage-num"><span>05</span><span>✓</span></div>
+              <div class="stage-name">Symptom Refutation</div>
+              <div class="stage-metric">39 false alarms cleared</div>
+            </div>
+            <div class="stage-box">
+              <div class="stage-num"><span>06</span><span>✓</span></div>
+              <div class="stage-name">Canary Mitigation</div>
+              <div class="stage-metric">3 verified root causes</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="tab-bar">
+            <button class="tab-btn ${state.runTab === "findings" ? "active" : ""}" data-runtab="findings" type="button">
+              Root-Cause Findings (3)
+            </button>
+            <button class="tab-btn ${state.runTab === "funnel" ? "active" : ""}" data-runtab="funnel" type="button">
+              Telemetry & Noise Funnel
+            </button>
+          </div>
+
+          ${
+            state.runTab === "findings"
+              ? `
+            <div class="filter-row">
+              <div class="pill-group">
+                <button class="filter-pill ${state.filter === "all" ? "active" : ""}" data-filter="all" type="button">
+                  All Hypotheses (4)
+                </button>
+                <button class="filter-pill ${state.filter === "verified" ? "active" : ""}" data-filter="verified" type="button">
+                  Verified Root Causes (3)
+                </button>
+                <button class="filter-pill ${state.filter === "suppressed" ? "active" : ""}" data-filter="suppressed" type="button">
+                  Refuted Symptoms (39)
+                </button>
+              </div>
+              <input id="finding-search" class="search-input" type="search" placeholder="Filter by service, lock, or commit..." value="${state.search}" />
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Confidence</th>
+                  <th>Outcome</th>
+                  <th>Causal Root-Cause & Contention Path</th>
+                  <th>Subsystem</th>
+                  <th>Citation</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visibleFindings
+                  .map(
+                    (f) => `
+                  <tr data-finding-id="${f.id}">
+                    <td class="mono" style="font-weight: 700;">${f.confidence}</td>
+                    <td>
+                      <span class="badge ${
+                        f.severity === "CRITICAL"
+                          ? "badge-rose"
+                          : f.severity === "HIGH"
+                          ? "badge-amber"
+                          : f.status === "suppressed"
+                          ? "badge-slate"
+                          : "badge-emerald"
+                      }">${f.severity} · ${f.statusLabel}</span>
+                    </td>
+                    <td>
+                      <div style="font-weight: 700; color: var(--text);">${f.title}</div>
+                      <div class="card-sub">${f.entrypoint} → ${f.sink}</div>
+                    </td>
+                    <td><span class="badge badge-slate">${f.subsystem}</span></td>
+                    <td class="mono" style="color: var(--brand); font-weight: 600;">${f.commit}</td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          `
+              : `
+            <div class="kpi-grid" style="margin-bottom: 16px;">
+              <div class="kpi-card">
+                <div class="kpi-label">Raw OTel Spans</div>
+                <div class="kpi-value">1,420,000</div>
+                <div class="kpi-foot">38 production services</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Deploy-Linked Paths</div>
+                <div class="kpi-value">312</div>
+                <div class="kpi-foot">Touched by v4.18.2 commits</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Autonomous Noise Refutation</div>
+                <div class="kpi-value" style="color: var(--emerald);">92.9%</div>
+                <div class="kpi-foot">39 downstream victim alerts cleared</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Shadow Canary p99</div>
+                <div class="kpi-value" style="color: var(--brand);">44ms</div>
+                <div class="kpi-foot">Restores 99.99% checkout SLO</div>
+              </div>
+            </div>
+
+            <div id="funnel-section">
+              <div class="card-title" style="margin-bottom: 4px;">Multi-Stage Root-Cause Narrowing Funnel</div>
+              <div class="card-sub" style="margin-bottom: 12px;">Deterministic call-graph pruning followed by counterfactual lock replay (S0 → S5).</div>
+              <div class="funnel-list">
+                <div class="funnel-item">
+                  <div>
+                    <div style="font-weight: 700;">S0 · Ingested OpenTelemetry Spans</div>
+                    <div class="card-sub">Across 38 microservices in prod-us-east & eu-west</div>
+                  </div>
+                  <div class="funnel-track"><div class="funnel-fill" style="width: 100%;"></div></div>
+                  <div class="mono" style="text-align: right; font-weight: 700;">1,420,000</div>
+                </div>
+                <div class="funnel-item">
+                  <div>
+                    <div style="font-weight: 700;">S1 · Tail-Latency Anomaly Clusters</div>
+                    <div class="card-sub">Traces exceeding p99 > 250ms SLO budget</div>
+                  </div>
+                  <div class="funnel-track"><div class="funnel-fill" style="width: 74%;"></div></div>
+                  <div class="mono" style="text-align: right; font-weight: 700;">4,820</div>
+                </div>
+                <div class="funnel-item">
+                  <div>
+                    <div style="font-weight: 700;">S2 · Deploy-Correlated Call Paths</div>
+                    <div class="card-sub">Intersecting 14 methods modified in v4.18.2</div>
+                  </div>
+                  <div class="funnel-track"><div class="funnel-fill" style="width: 52%;"></div></div>
+                  <div class="mono" style="text-align: right; font-weight: 700;">312</div>
+                </div>
+                <div class="funnel-item">
+                  <div>
+                    <div style="font-weight: 700;">S3 · Contention & Lock Hypotheses</div>
+                    <div class="card-sub">Evaluated in shadow trace replay</div>
+                  </div>
+                  <div class="funnel-track"><div class="funnel-fill" style="width: 28%;"></div></div>
+                  <div class="mono" style="text-align: right; font-weight: 700;">42</div>
+                </div>
+                <div class="funnel-item">
+                  <div>
+                    <div style="font-weight: 700;">S5 · Verified Actionable Root Causes</div>
+                    <div class="card-sub">Backed by commit citations & validated canary patch</div>
+                  </div>
+                  <div class="funnel-track"><div class="funnel-fill emerald" style="width: 11%;"></div></div>
+                  <div class="mono" style="text-align: right; font-weight: 700; color: var(--emerald);">3 Verified</div>
+                </div>
+              </div>
+            </div>
+          `
+          }
+        </section>
+      `;
+    }
+
+    function renderTopology() {
+      return `
+        <div class="topbar">
+          <div>
+            <div class="eyebrow">Live Service Dependency Map</div>
+            <h1>Service Call Topology & Contention Hotspots</h1>
+            <p class="subtitle">Real-time lock saturation and tail-latency propagation across 38 indexed services.</p>
+          </div>
+          <button class="cta-btn" style="width: auto;" id="btn-jump-run" type="button">Inspect checkout-engine Run →</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">api-gateway</div>
+            <div class="kpi-value">462ms <span class="kpi-delta delta-warn">Victim</span></div>
+            <div class="kpi-foot">Waiting on CheckoutWorker</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">CheckoutWorker</div>
+            <div class="kpi-value">448ms <span class="kpi-delta delta-warn">Blocked</span></div>
+            <div class="kpi-foot">118 threads awaiting JDBC connection</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">LedgerClient (a81f29c)</div>
+            <div class="kpi-value">16 / 16 <span class="kpi-delta delta-warn">Root Cause</span></div>
+            <div class="kpi-foot">HikariPool saturated by webhook retry</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PostgreSQL Primary</div>
+            <div class="kpi-value">22% CPU <span class="kpi-delta delta-good">Healthy</span></div>
+            <div class="kpi-foot">Ruled out as bottleneck</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFindingDrawer(findingId) {
+      const f = FINDINGS.find((item) => item.id === findingId) || FINDINGS[0];
+      const drawer = document.getElementById("inspector-drawer");
+      const backdrop = document.getElementById("inspector-backdrop");
+      drawer.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+              <span class="badge badge-rose">${f.severity} · ${f.statusLabel}</span>
+              <span class="badge badge-brand">${f.confidence} Causal Confidence</span>
+              <span class="badge badge-slate mono">${f.commit}</span>
+            </div>
+            <h2 id="drawer-title" style="font-size: 18.5px; font-weight: 750; line-height: 1.3;">${f.title}</h2>
+          </div>
+          <button id="btn-close-drawer" class="close-btn" aria-label="Close inspector" type="button">Close ✕</button>
+        </div>
+
+        <div class="card" style="background: #f8fafc; margin-bottom: 14px;">
+          <div class="kpi-label" style="margin-bottom: 6px;">Causal Technical Summary</div>
+          <p style="font-size: 13px; line-height: 1.55; color: var(--text);">${f.summary}</p>
+          <div class="field-grid" style="margin-top: 12px;">
+            <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px;">
+              <div class="kpi-label">Ingress Entrypoint</div>
+              <div class="mono" style="margin-top: 4px; color: var(--text);">${f.entrypoint}</div>
+            </div>
+            <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px;">
+              <div class="kpi-label">Contention Sink & Citation</div>
+              <div class="mono" style="margin-top: 4px; color: var(--brand); font-weight: 600;">${f.sink}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div class="card-title">Compiled Distributed Call & Lock Trace (${f.hops.length} Hops)</div>
+          ${f.hops
+            .map(
+              (h) => `
+            <div class="hop-card">
+              <div class="hop-header">
+                <span>${h.hop}</span>
+                <span class="mono">${h.edge}</span>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;">${h.detail}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-title" style="margin-bottom: 6px;">Trigger Preconditions & Blast Radius</div>
+          <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">${f.preconditions}</p>
+          <div class="card-title" style="margin-top: 14px; margin-bottom: 6px;">Counterfactual Hypotheses Disproved</div>
+          <ul style="padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
+            ${f.disproved.map((d) => `<li>${d}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="card-title">Verified Canary Mitigation Patch</div>
+            <span class="badge badge-emerald">Shadow Replay: p99 462ms → 44ms</span>
+          </div>
+          <pre class="code-diff mono"><span class="diff-del">${f.diffOld}</span>
+<span class="diff-add">${f.diffNew}</span></pre>
+        </div>
+      `;
+      drawer.scrollTop = 0;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("btn-close-drawer").onclick = closeOverlays;
+    }
+
+    function closeOverlays() {
+      document.querySelectorAll(".backdrop").forEach((el) => {
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    function render() {
+      syncNavButtons();
+      const main = document.getElementById("main-content");
+      if (state.view === "overview") main.innerHTML = renderOverview();
+      else if (state.view === "run-detail") main.innerHTML = renderRunDetail();
+      else main.innerHTML = renderTopology();
+
+      document.querySelectorAll("[data-open-run]").forEach((row) => {
+        row.onclick = () => {
+          state.view = "run-detail";
+          state.runTab = "findings";
+          window.history.pushState({}, "", "/?run=inv_checkout_4182");
+          render();
+        };
+      });
+
+      const backBtn = document.getElementById("btn-back-overview");
+      if (backBtn) {
+        backBtn.onclick = () => {
+          state.view = "overview";
+          window.history.pushState({}, "", "/");
+          render();
+        };
+      }
+
+      const jumpBtn = document.getElementById("btn-jump-run");
+      if (jumpBtn) {
+        jumpBtn.onclick = () => {
+          state.view = "run-detail";
+          window.history.pushState({}, "", "/?run=inv_checkout_4182");
+          render();
+        };
+      }
+
+      document.querySelectorAll("[data-runtab]").forEach((btn) => {
+        btn.onclick = () => {
+          state.runTab = btn.dataset.runtab;
+          render();
+        };
+      });
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          state.filter = btn.dataset.filter;
+          render();
+        };
+      });
+
+      const searchInput = document.getElementById("finding-search");
+      if (searchInput) {
+        searchInput.oninput = (e) => {
+          state.search = e.target.value;
+          render();
+        };
+      }
+
+      document.querySelectorAll("[data-finding-id]").forEach((row) => {
+        row.onclick = () => openFindingDrawer(row.dataset.findingId);
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        closeOverlays();
+        state.view = btn.dataset.nav;
+        window.history.pushState({}, "", state.view === "run-detail" ? "/?run=inv_checkout_4182" : "/");
+        render();
+      };
+    });
+
+    document.getElementById("btn-new-investigation").onclick = () => {
+      closeOverlays();
+      const modal = document.getElementById("setup-modal-backdrop");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    };
+
+    document.getElementById("btn-close-modal").onclick = closeOverlays;
+    document.getElementById("btn-cancel-modal-bottom").onclick = closeOverlays;
+    document.getElementById("btn-start-investigation").onclick = () => {
+      closeOverlays();
+      state.view = "run-detail";
+      window.history.pushState({}, "", "/?run=inv_checkout_4182");
+      render();
+    };
+
+    document.querySelectorAll(".backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeOverlays();
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeOverlays();
+    });
+
+    render();
+  </script>
+</body>
+</html>

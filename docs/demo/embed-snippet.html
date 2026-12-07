@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PulseTrace — Website Product Video Preview</title>
+  <style>
+    body { margin: 0; padding: 48px 24px; background: #020617; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    .demo-frame { max-width: 1200px; width: 100%; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 90px rgba(99,102,241,0.28); border: 1px solid rgba(255,255,255,0.12); }
+    video { width: 100%; display: block; }
+    pre { max-width: 1200px; width: 100%; background: #0f172a; padding: 18px; border-radius: 12px; overflow-x: auto; font-size: 13px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <h1>PulseTrace — Product Demo</h1>
+  <div class="demo-frame">
+    <video autoplay muted loop playsinline controls poster="./poster.png">
+      
+      <source src="./product-demo.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <h2>Copy-Paste Landing Page Snippet</h2>
+  <pre>&lt;video autoplay muted loop playsinline poster="/videos/poster.png" style="width:100%;border-radius:16px;"&gt;
+  &lt;source src="/videos/product-demo.webm" type="video/webm" /&gt;
+  &lt;source src="/videos/product-demo.mp4" type="video/mp4" /&gt;
+&lt;/video&gt;</pre>
+</body>
+</html>

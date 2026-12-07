@@ -1,0 +1,187 @@
+{
+  "productName": "PulseTrace",
+  "tagline": "Turn noisy latency alerts into commit-level root causes and replay-validated fixes.",
+  "targetType": "web",
+  "targetRef": "http://localhost:4173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "outputResolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "style": "framed",
+  "showCursor": true,
+  "showCaptions": false,
+  "showStudioHeader": true,
+  "introCard": {
+    "eyebrow": "SRE RELIABILITY · CAUSAL TRACE ENGINE",
+    "title": "PulseTrace",
+    "subtitle": "Correlate OpenTelemetry traces with deploy diffs to find the cause and replay-test the fix.",
+    "pillars": [
+      "6-Stage Causal Correlation",
+      "Commit-Level Lock Traces",
+      "Shadow-Canary Validation"
+    ],
+    "durationMs": 2400
+  },
+  "directedBy": "copilot",
+  "directorNotes": "Follow an SRE from a checkout latency regression to causal evidence, not another alert dashboard. Briefly establish investigation inputs, enlarge the six-stage pipeline and verified findings, then follow the critical lock trace into counterfactual proof and the canary patch. Close the inspector and finish on the completed investigation's measured outcomes; all metrics are from the hypothetical demo dataset, and recovery is shown in shadow replay rather than claimed as a production rollout.",
+  "steps": [
+    {
+      "id": "step-01-overview",
+      "action": "goto",
+      "url": "http://localhost:4173/",
+      "durationMs": 2300,
+      "sceneBadge": "01 · RELIABILITY COMMAND",
+      "sceneHeadline": "Find the deploy behind a latency spike, not just the services feeling it",
+      "sceneTag": "38 services · OTel live",
+      "narration": "PulseTrace helps SREs connect latency spikes to the deployment that caused them.",
+      "zoom": 1,
+      "focusRegion": "full"
+    },
+    {
+      "id": "step-02-investigation-inputs",
+      "action": "click",
+      "selector": "#btn-new-investigation",
+      "durationMs": 2400,
+      "sceneBadge": "02 · SCOPE THE REPLAY",
+      "sceneHeadline": "Pair a service and suspect deploy with an isolated causal replay",
+      "sceneTag": "Traces + deploy diffs",
+      "narration": "Start with the affected service and suspect deployment to scope an isolated replay.",
+      "zoom": 1.42,
+      "focusRegion": "modal",
+      "spotlight": true
+    },
+    {
+      "id": "step-03-close-setup",
+      "action": "close_overlay",
+      "durationMs": 900,
+      "sceneBadge": "02 · SCOPE THE REPLAY",
+      "sceneHeadline": "A completed checkout investigation already has evidence ready to inspect",
+      "sceneTag": "Completed in 38s",
+      "narration": "Here, the checkout investigation is already complete.",
+      "zoom": 1.32,
+      "focusText": "Recent Causal Investigations"
+    },
+    {
+      "id": "step-04-open-completed-run",
+      "action": "click",
+      "selector": "main tbody tr:nth-of-type(1)",
+      "durationMs": 2600,
+      "sceneBadge": "03 · VERIFY THE CAUSE",
+      "sceneHeadline": "Six stages connect telemetry, deploy diffs, lock replay, and canary mitigation",
+      "sceneTag": "1.42M spans · 6 stages",
+      "narration": "Six stages connect the traces, changed code, lock replay, and mitigation evidence.",
+      "zoom": 1.48,
+      "focusText": "Correlation Pipeline Progression",
+      "spotlight": true
+    },
+    {
+      "id": "step-05-pipeline-proof",
+      "action": "highlight",
+      "selector": "text=Symptom Refutation",
+      "durationMs": 2200,
+      "sceneBadge": "03 · VERIFY THE CAUSE",
+      "sceneHeadline": "Replay tests 42 hypotheses and clears 39 downstream false alarms",
+      "sceneTag": "39 false alarms cleared",
+      "narration": "Replay tests forty-two hypotheses and clears thirty-nine downstream false alarms.",
+      "zoom": 1.48,
+      "focusText": "Symptom Refutation",
+      "spotlight": true
+    },
+    {
+      "id": "step-06-verified-findings",
+      "action": "click",
+      "selector": "main button:has-text(\"Verified Root Causes (3)\")",
+      "durationMs": 2500,
+      "sceneBadge": "03 · VERIFY THE CAUSE",
+      "sceneHeadline": "Separate three verified findings from symptoms before choosing what to fix",
+      "sceneTag": "Critical finding · 96% confidence",
+      "narration": "Focus on verified findings, led by a critical connection-pool starvation issue.",
+      "zoom": 1.42,
+      "focusText": "Verified Root Causes (3)",
+      "spotlight": true
+    },
+    {
+      "id": "step-07-critical-causal-trace",
+      "action": "click",
+      "selector": "main tbody tr:nth-of-type(1)",
+      "durationMs": 3400,
+      "sceneBadge": "04 · FOLLOW THE EVIDENCE",
+      "sceneHeadline": "Three hops trace the p99 spike to pool starvation and LedgerClient.ts:184",
+      "sceneTag": "Commit a81f29c · 3 hops",
+      "narration": "Three hops link the latency spike to pool starvation and the exact changed code.",
+      "zoom": 1.46,
+      "focusText": "Compiled Distributed Call & Lock Trace (3 Hops)",
+      "focusRegion": "drawer",
+      "spotlight": true
+    },
+    {
+      "id": "step-08-counterfactual-proof",
+      "action": "scroll",
+      "scrollY": 420,
+      "durationMs": 2800,
+      "sceneBadge": "04 · FOLLOW THE EVIDENCE",
+      "sceneHeadline": "Counterfactual checks rule out database saturation and KMS latency",
+      "sceneTag": "Alternative causes disproved",
+      "narration": "Counterfactual checks rule out database saturation and KMS latency as alternative causes.",
+      "zoom": 1.46,
+      "focusText": "Counterfactual Hypotheses Disproved",
+      "focusRegion": "drawer",
+      "spotlight": true
+    },
+    {
+      "id": "step-09-canary-patch",
+      "action": "highlight",
+      "selector": "text=Verified Canary Mitigation Patch",
+      "durationMs": 3400,
+      "sceneBadge": "05 · PROVE THE FIX",
+      "sceneHeadline": "Move webhook retries outside the lock; shadow replay cuts p99 to 44ms",
+      "sceneTag": "Shadow p99 · 462ms → 44ms",
+      "narration": "The patch moves webhook retries outside the lock, cutting shadow-replay p99 to forty-four milliseconds.",
+      "zoom": 1.46,
+      "focusText": "Verified Canary Mitigation Patch",
+      "focusRegion": "drawer",
+      "spotlight": true
+    },
+    {
+      "id": "step-10-close-evidence",
+      "action": "close_overlay",
+      "durationMs": 900,
+      "sceneBadge": "05 · PROVE THE FIX",
+      "sceneHeadline": "Return to a completed investigation with trace-backed, actionable findings",
+      "sceneTag": "Evidence → action",
+      "narration": "Return to the completed investigation with the evidence in hand.",
+      "zoom": 1.32,
+      "focusText": "Correlation Pipeline Progression"
+    },
+    {
+      "id": "step-11-noise-funnel",
+      "action": "click",
+      "selector": "main button:has-text(\"Telemetry & Noise Funnel\")",
+      "durationMs": 2900,
+      "sceneBadge": "05 · PROVE THE FIX",
+      "sceneHeadline": "Narrow 1.42M spans into three actionable root causes backed by replay",
+      "sceneTag": "1.42M spans → 3 root causes",
+      "narration": "The funnel turns 1.42 million spans into three actionable, replay-backed root causes.",
+      "zoom": 1.48,
+      "focusText": "Multi-Stage Root-Cause Narrowing Funnel",
+      "spotlight": true
+    },
+    {
+      "id": "step-12-settled-outcome",
+      "action": "wait",
+      "durationMs": 2800,
+      "sceneBadge": "05 · PROVE THE FIX",
+      "sceneHeadline": "92.9% less alert noise, with recovery demonstrated in shadow canary",
+      "sceneTag": "92.9% refutation · 44ms p99",
+      "narration": "Less alert noise, and a fix whose recovery is demonstrated before production rollout.",
+      "zoom": 1.38,
+      "focusText": "Multi-Stage Root-Cause Narrowing Funnel",
+      "spotlight": true
+    }
+  ],
+  "createdAt": "2026-12-07T13:02:30.753Z"
+}

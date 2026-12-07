@@ -1,0 +1,60 @@
+{
+  "name": "sonic-loop",
+  "version": "0.1.0",
+  "description": "An autonomous product video director and recorder",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/h4xr/sonic-loop.git"
+  },
+  "homepage": "https://github.com/h4xr/sonic-loop#readme",
+  "bugs": {
+    "url": "https://github.com/h4xr/sonic-loop/issues"
+  },
+  "bin": {
+    "sonic-loop": "./bin/sonic-loop.js",
+    "sonic-loop-mcp": "./bin/sonic-loop-mcp.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "cli": "node dist/cli.js",
+    "mcp": "node dist/mcp.js",
+    "demo:app": "node examples/pulsetrace/server.mjs",
+    "test": "npm run build && node --import tsx --test tests/*.test.ts"
+  },
+  "keywords": [
+    "product-video",
+    "demo-recorder",
+    "ai-agent",
+    "video-director",
+    "playwright",
+    "screen-recorder",
+    "mcp",
+    "copilot",
+    "claude-code"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^15.1.0",
+    "playwright-core": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

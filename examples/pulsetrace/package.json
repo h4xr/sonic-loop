@@ -1,0 +1,6 @@
+{
+  "name": "pulsetrace-demo",
+  "version": "2.4.0",
+  "private": true,
+  "description": "PulseTrace — Autonomous OpenTelemetry trace correlation and root-cause reliability engine for SRE teams."
+}

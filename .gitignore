@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.sonic-loop/
+.DS_Store
+*.log
+.vo-tmp/
